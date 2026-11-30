@@ -140,6 +140,17 @@ async function generate(models, bodies) {
         break;
     }
     if (keyRefused(last.status, last.message)) return { ok: false, status: 503, message: KEY_MISSING_MESSAGE };
+    // 429: 無料枠の鍵では使えない機能（画像生成など。limit: 0）か、使いすぎで一時的に止まっているか
+    if (last.status === 429) {
+        const unpaid = /free[_ ]tier/i.test(last.message || '') && /limit: 0/.test(last.message || '');
+        return {
+            ok: false,
+            status: 429,
+            message: unpaid
+                ? 'この機能は、AI の鍵（Gemini API キー）にお支払いの設定がまだ無いため使えません。設定が済むと使えるようになります。管理者に連絡してください。'
+                : 'AI の利用が一時的に上限に達しました。少し時間をおいて、もう一度お試しください。'
+        };
+    }
     return { ok: false, status: last.status, message: last.message };
 }
 
