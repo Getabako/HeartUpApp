@@ -99,7 +99,10 @@
             el.className = 'wolf-anim wa-' + k;
             el.setAttribute('role', 'img');
             el.setAttribute('aria-label', '読み込み中');
-            el.innerHTML = '<img class="wa-f wa-f1" src="images/wolf/' + k + '_1.png" alt=""><img class="wa-f wa-f2" src="images/wolf/' + k + '_2.png" alt=""><img class="wa-ball" src="soccerball.png" alt=""><i class="wa-ground"></i>';
+            const frames = k === 'dribble' ? 4 : 2;
+            let html = '';
+            for (let n = 1; n <= frames; n++) html += '<img class="wa-f wa-f' + n + '" src="images/wolf/' + k + '_' + n + '.png?v=20261130" alt="">';
+            el.innerHTML = html + '<img class="wa-ball" src="soccerball.png" alt=""><i class="wa-ground"></i>';
             img.replaceWith(el);
         });
         // data-icon="name" を持つ要素にアイコンを入れる

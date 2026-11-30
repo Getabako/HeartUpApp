@@ -3012,11 +3012,13 @@ main {
     .category-btn, .practice-category-btn { flex: 0 0 auto; padding: 0.55rem 1rem; font-size: 0.9rem; white-space: nowrap; }
     .resource-drop-zone { margin: 0.6rem 0 1rem; padding: 0.8rem; font-size: 0.95rem; }
 
-    /* 練習メニューのボタン: 2 列＋1 */
+    /* 練習メニューのボタン: 2 列×2 行 */
     .practice-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
     .practice-toolbar button { flex: none; width: 100%; margin: 0; padding: 0.8rem 0.4rem; font-size: 0.85rem; line-height: 1.5; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .practice-toolbar button .h-ic-btn { margin: 0; width: 24px; height: 24px; }
-    .practice-toolbar button:nth-child(3) { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 0.4rem; }
+    /* 4 つのボタンは 2 個ずつ 2 行に収める。高さもそろえる */
+    .practice-toolbar { grid-auto-rows: 1fr; }
+    .practice-toolbar button { justify-content: center; min-height: 4.6rem; }
 
     /* 書類作成の 7 つ: アイコンつきの 4 列 */
     .ai-tabs-container { margin-top: 0; }
@@ -3163,7 +3165,6 @@ body { line-height: 1.8; letter-spacing: 0.04em; }
 @media (min-width: 769px) { .ai-tab-button { flex: 0 1 auto; } .ai-tabs { gap: 0.6rem; } }
 @media (max-width: 768px) {
     .practice-toolbar button { font-size: 0.78rem; letter-spacing: 0.02em; padding: 0.7rem 0.2rem; }
-    .practice-toolbar button:nth-child(3) { font-size: 0.9rem; }
 }
 
 /* ============================================
@@ -3487,7 +3488,7 @@ h1, h2, h3, h4, button, label, summary, .ai-loading-text, .tab-guide-title, .tc-
 
 /* ============================================
    読み込み中のオオカミ（リフティング・ドリブル・シュート）
-   2 コマの絵を切りかえ、ボールは別に動かす
+   コマの絵を切りかえ、ボールは別に動かす（ドリブルは 4 コマ、ほかは 2 コマ）
    ============================================ */
 .wolf-anim { position: relative; display: block; width: 8.5rem; height: 8.5rem; flex: none; }
 .wolf-anim .wa-f { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -3507,17 +3508,15 @@ h1, h2, h3, h4, button, label, summary, .ai-loading-text, .tab-guide-title, .tc-
     100% { transform: translateY(0) rotate(360deg); }
 }
 
-/* ドリブル: 足を入れかえながら、ボールを前に小さく押し出す */
-.wa-dribble .wa-f1 { animation: waFlipA 0.5s steps(1) infinite; }
-.wa-dribble .wa-f2 { animation: waFlipB 0.5s steps(1) infinite; }
-.wa-dribble .wa-f { transform-origin: 50% 100%; }
-.wa-dribble { animation: waRun 0.5s ease-in-out infinite; }
-.wa-dribble .wa-ball { left: 74%; bottom: 0; animation: waRoll 0.5s linear infinite; }
+/* ドリブル: 走りの 4 コマ（右足前 → 足がそろう → 左足前 → 足がそろう）を順に切りかえ、ボールを前に小さく押し出す */
+.wa-dribble .wa-f { opacity: 0; transform: translateX(-9%); animation: waStep 0.56s steps(1) infinite; }
+.wa-dribble .wa-f2 { animation-delay: -0.42s; }
+.wa-dribble .wa-f3 { animation-delay: -0.28s; }
+.wa-dribble .wa-f4 { animation-delay: -0.14s; }
+.wa-dribble .wa-ball { width: 19%; left: 79%; bottom: 0; animation: waRoll 0.56s linear infinite; }
 .wa-dribble .wa-ground { background: repeating-linear-gradient(90deg, #cfe3cf 0 14px, transparent 14px 24px); background-size: 24px 4px; animation: waGround 0.3s linear infinite; }
-@keyframes waFlipA { 0% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes waFlipB { 0% { opacity: 0; } 50% { opacity: 1; } }
-@keyframes waRun { 0%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(-3%); } }
-@keyframes waRoll { 0% { transform: translateX(0) rotate(0deg); } 50% { transform: translateX(22%) rotate(180deg); } 100% { transform: translateX(0) rotate(360deg); } }
+@keyframes waStep { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes waRoll { 0% { transform: translateX(0) rotate(0deg); } 50% { transform: translateX(30%) rotate(180deg); } 100% { transform: translateX(0) rotate(360deg); } }
 @keyframes waGround { to { background-position: -24px 0; } }
 
 /* シュート: 振りかぶる → 蹴る → ボールが飛ぶ → 新しいボールが転がってくる */
@@ -3745,3 +3744,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 .pm-sup-table th, .pm-sup-table td { border-top: 1px dashed #d5dcd5; padding: 0.4rem 0.3rem; text-align: left; font-size: 0.95rem; line-height: 1.7; vertical-align: top; }
 .pm-sup-table th { white-space: nowrap; color: #1565c0; padding-right: 0.8rem; }
 @media (max-width: 480px) { .pm-sup-cards, .pm-sup-cols { grid-template-columns: 1fr; } }
+
+/* 練習メニューの 4 つのボタン: 色ちがいでも、下のふちの影は同じにそろえる */
+.practice-toolbar .btn-ai-menu, .practice-toolbar .btn-upload { box-shadow: var(--edge); }
+.practice-toolbar .btn-ai-menu:active, .practice-toolbar .btn-upload:active { box-shadow: var(--edge-down); }
