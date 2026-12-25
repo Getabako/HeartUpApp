@@ -3748,3 +3748,89 @@ html, body { overflow-x: clip; max-width: 100%; }
 /* 練習メニューの 4 つのボタン: 色ちがいでも、下のふちの影は同じにそろえる */
 .practice-toolbar .btn-ai-menu, .practice-toolbar .btn-upload { box-shadow: var(--edge); }
 .practice-toolbar .btn-ai-menu:active, .practice-toolbar .btn-upload:active { box-shadow: var(--edge-down); }
+
+/* ============================================
+   2026-12 品質向上（見た目と使いやすさだけ。機能・文言は変えない）
+   根拠: デジタル庁デザインシステム（本文16px以上・押せる所44px以上・キーボードの枠）ほか
+   ============================================ */
+
+/* 1. PC でも文字を大きく（これまでスマホだけ 17px。PC は 13〜14px の所が多かった） */
+html { font-size: 17px; }
+@media (min-width: 769px) {
+    .subtitle { font-size: 0.9rem; }
+    .tab-button { font-size: 1.05rem; padding-top: 1.1rem; padding-bottom: 1.1rem; }
+    .tab-guide-text strong { font-size: 1.15rem; }
+    .tab-guide-text span { font-size: 0.95rem; }
+    .category-btn, .practice-category-btn { font-size: 0.95rem; min-height: 44px; }
+    .ai-tab-button { font-size: 0.95rem; min-height: 48px; }
+    .cc-info span, .cc-kana { font-size: 0.8rem; }
+    .cc-stat span { font-size: 0.78rem; }
+    .am-filter-section input, .am-filter-section select { font-size: 0.95rem !important; min-height: 46px; }
+    .form-group label { font-size: 1rem; }
+    .form-group input, .form-group select, .form-group textarea { font-size: 1rem; min-height: 48px; }
+    .ai-tool-description p { font-size: 1rem; }
+}
+/* どの幅でも 12px を下回る文字をなくす */
+.cc-stat span { font-size: max(0.7rem, 12px); }
+.version-badge { font-size: max(0.75rem, 12px); }
+
+/* 2. 活動のチェック: 大きさのそろったタイルに並べる（これまでは幅がばらばらの丸い形で、押せないラベルと見分けにくかった） */
+.activity-checkboxes{
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 0.6rem;
+}
+.activity-checkboxes label{
+    display: flex; align-items: center; gap: 0.6rem; min-height: 52px; margin: 0;
+    padding: 0.5rem 0.8rem; background: #fff; border: 2px solid #9aa89b; border-radius: 12px;
+    font-size: 0.95rem; font-weight: bold; color: #2f3a30; line-height: 1.5; cursor: pointer;
+    min-width: 0; overflow-wrap: anywhere;
+    box-shadow: 0 3px 0 #c9d3ca; transition: none;
+}
+.activity-checkboxes label:active{ transform: translateY(2px); box-shadow: 0 1px 0 #c9d3ca; }
+.activity-checkboxes label:has(input:checked){
+    background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; box-shadow: 0 3px 0 #2e7d32;
+}
+.activity-checkboxes input[type="checkbox"]{
+    flex: 0 0 auto; width: 22px; height: 22px; min-height: 0; accent-color: #2e7d32; box-shadow: none;
+}
+@media (max-width: 480px) {
+    .activity-checkboxes{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    /* 2 列に収まるよう少し詰め、長い名前は 2 行に均等に分ける（1 文字だけの折り返しを作らない） */
+    .activity-checkboxes label{ font-size: 0.82rem; padding: 0.4rem 0.5rem; gap: 0.35rem; letter-spacing: 0; text-wrap: balance; }
+    .activity-checkboxes input[type="checkbox"]{ width: 20px; height: 20px; }
+}
+
+/* 2b. 検索欄: 練習メニューの検索欄が PC で細い線のようになっていたのを、資料の検索欄と同じ形に */
+#practiceSearchInput, #searchInput {
+    width: 100%; min-height: 50px; padding: 0.6rem 1.2rem; font-size: 1rem; font-family: inherit;
+    letter-spacing: 0.04em; border-radius: 25px; outline-offset: 0;
+}
+
+/* 3. キーボードで動かす人のために、いま選んでいる所へはっきりした枠を出す */
+:focus-visible { outline: 3px solid #f57c00; outline-offset: 2px; border-radius: 6px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #f57c00; outline-offset: 0; border-color: #2e7d32; }
+
+/* 4. 入力欄: 入力中の欄が分かるように */
+input[type="text"]:focus, input[type="date"]:focus, input[type="number"]:focus, input[type="email"]:focus,
+input[type="search"]:focus, select:focus, textarea:focus { border-color: #2e7d32; background: #fffef5; }
+textarea { line-height: 1.8; }
+
+/* 5. 動きを減らす設定の人には、画面の切り替えの動きも止める */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* 6. 印刷: ボタン・ナビを消し、白地に黒い文字で紙いっぱいに */
+@media print {
+    body { background: #fff !important; padding: 0 !important; color: #000; }
+    header, .tabs, .ai-tabs, .tab-guide, .category-tabs, .practice-toolbar, .search-section, .am-filter-section,
+    .am-row-filter, #toastContainer, .close-button, .am-close-modal, .auth-info, .resource-drop-zone { display: none !important; }
+    main, .tab-container, .tab-content, .modal-content, .am-modal-content { box-shadow: none !important; border: none !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+    .modal, .am-modal { position: static !important; background: none !important; }
+    button { display: none !important; }
+    a { color: #000; text-decoration: none; }
+}
+
+/* 7. 一括記録の結果: 記録の文章を本文と同じ大きさに（確かめる文章がいちばん小さかった） */
+.batch-result-content, .parent-note-content { font-size: 1rem; line-height: 1.8; }
+.parent-note-header { font-size: 1rem; }
+.batch-refine-panel { margin: 0; border-radius: 0 0 10px 10px; }

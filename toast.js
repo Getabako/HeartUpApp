@@ -11,6 +11,7 @@
 #${CONTAINER_ID} {
     position: fixed;
     bottom: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
     z-index: 99999;
@@ -24,15 +25,15 @@
 .toast-item {
     pointer-events: auto;
     display: flex;
-    align-items: flex-start;
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
     width: 100%;
     box-sizing: border-box;
-    padding: 14px 18px;
+    padding: 12px 10px 12px 16px;
     border-radius: 10px;
     background: #323232;
     color: #fff;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.7;
     letter-spacing: 0.03em;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
@@ -47,22 +48,31 @@
 .toast-item.toast-success { background: #1b5e20; border-left-color: #66bb6a; }
 .toast-item.toast-warning { background: #5d4300; border-left-color: #ffb300; }
 .toast-item.toast-error   { background: #7f1d1d; border-left-color: #ef5350; }
+.toast-item .toast-ic { flex: 0 0 auto; width: 26px; height: 26px; }
+.toast-item .toast-text { flex: 1 1 auto; min-width: 0; }
 .toast-item .toast-close {
     margin-left: auto;
     flex-shrink: 0;
-    background: none;
+    background: rgba(255, 255, 255, 0.14);
     border: none;
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 18px;
-    line-height: 1;
+    border-radius: 8px;
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    padding: 2px 4px;
+    padding: 0;
 }
+.toast-item .toast-close svg { width: 20px; height: 20px; }
 .toast-item .toast-close:hover { color: #fff; }
-@media (max-width: 480px) {
-    #${CONTAINER_ID} { bottom: 16px; }
-    .toast-item { font-size: 14px; padding: 12px 14px; }
+/* スマホ: 下のナビ（資料・練習メニュー・AI書類作成）に重ならない高さに出す */
+@media (max-width: 768px) {
+    #${CONTAINER_ID} { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    .toast-item { font-size: 15px; }
 }
+@media (prefers-reduced-motion: reduce) { .toast-item { transition: none; } }
 `;
 
     function ensureSetup() {
@@ -102,21 +112,34 @@
         const item = document.createElement('div');
         item.className = `toast-item toast-${resolvedType}`;
 
+        // 色だけに頼らず、種別を印でも示す（成功=チェック／注意=感嘆符／エラー=バツ）
+        const ICONS = {
+            success: '<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/>',
+            warning: '<path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18v.5"/>',
+            error: '<circle cx="12" cy="12" r="10"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>'
+        };
+        const svg = (inner, cls) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+        item.insertAdjacentHTML('beforeend', svg(ICONS[resolvedType] || ICONS.success, 'toast-ic'));
+        if (resolvedType === 'error') item.setAttribute('role', 'alert');
+
         const text = document.createElement('span');
+        text.className = 'toast-text';
         text.textContent = String(message);
         item.appendChild(text);
 
         const closeBtn = document.createElement('button');
         closeBtn.className = 'toast-close';
         closeBtn.setAttribute('aria-label', '閉じる');
-        closeBtn.textContent = '×';
+        closeBtn.type = 'button';
+        closeBtn.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', '');
         item.appendChild(closeBtn);
 
         container.appendChild(item);
         requestAnimationFrame(() => item.classList.add('toast-visible'));
 
-        const duration = resolvedType === 'success' ? 3500 : 6000;
-        let timer = setTimeout(dismiss, duration);
+        // 成功は短く、注意は長めに出す。エラーは読み終える前に消えないよう、閉じるまで残す
+        const duration = resolvedType === 'success' ? 4000 : resolvedType === 'warning' ? 8000 : 0;
+        let timer = duration ? setTimeout(dismiss, duration) : null;
 
         function dismiss() {
             clearTimeout(timer);

@@ -431,70 +431,8 @@ async function generatePDFFromHTML(htmlContent, fileName) {
     }
 }
 
-// マークダウンをHTMLに変換する関数
-function convertMarkdownToHTML(markdown) {
-    let html = markdown;
-
-    // エスケープ処理（XSS対策）
-    html = html.replace(/&/g, '&amp;')
-               .replace(/</g, '&lt;')
-               .replace(/>/g, '&gt;');
-
-    // 見出し
-    html = html.replace(/^#### (.+)$/gm, '<h4 style="color: #2e7d32; margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.1rem;">$1</h4>');
-    html = html.replace(/^### (.+)$/gm, '<h3 style="color: #2e7d32; margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.2rem;">$1</h3>');
-    html = html.replace(/^## (.+)$/gm, '<h2 style="color: #2e7d32; margin-top: 2rem; margin-bottom: 1rem; font-size: 1.4rem; border-bottom: 2px solid #4caf50; padding-bottom: 0.5rem;">$1</h2>');
-    html = html.replace(/^# (.+)$/gm, '<h1 style="color: #2e7d32; margin-top: 2rem; margin-bottom: 1rem; font-size: 1.6rem;">$1</h1>');
-
-    // 太字
-    html = html.replace(/\*\*(.+?)\*\*/g, '<strong style="color: #2e7d32; font-weight: 600;">$1</strong>');
-
-    // 水平線
-    html = html.replace(/^---$/gm, '<hr style="border: none; border-top: 2px solid #e0e0e0; margin: 1.5rem 0;">');
-
-    // リスト処理（複数行対応）
-    const lines = html.split('\n');
-    let inList = false;
-    let result = [];
-
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const listMatch = line.match(/^(\s*)\* (.+)$/);
-
-        if (listMatch) {
-            const indent = listMatch[1].length;
-            const content = listMatch[2];
-
-            if (!inList) {
-                result.push('<ul style="margin: 0.5rem 0; padding-left: 2rem; line-height: 1.8;">');
-                inList = true;
-            }
-
-            result.push(`<li style="margin: 0.3rem 0;">${content}</li>`);
-        } else {
-            if (inList) {
-                result.push('</ul>');
-                inList = false;
-            }
-            result.push(line);
-        }
-    }
-
-    if (inList) {
-        result.push('</ul>');
-    }
-
-    html = result.join('\n');
-
-    // 段落（空行で区切られたテキストをpタグで囲む）
-    html = html.replace(/\n\n+/g, '</p><p style="margin: 0.8rem 0; line-height: 1.8;">');
-    html = '<p style="margin: 0.8rem 0; line-height: 1.8;">' + html + '</p>';
-
-    // 空のpタグを削除
-    html = html.replace(/<p[^>]*>\s*<\/p>/g, '');
-
-    return html;
-}
+// マークダウンを画面用に変換する関数 convertMarkdownToHTML は markdown-renderer.js にある（index.html で先に読み込む）。
+// 2026-12: ここにあった同じ名前の古い版が後から上書きして、行間の修正が効かなかったので削除した。
 
 // ページ読み込み時の初期化
 document.addEventListener('DOMContentLoaded', function() {
@@ -4589,6 +4527,15 @@ function renderBatchRecordResults(container, results) {
                     <div class="parent-note-content">${result.parentNote ? String(result.parentNote).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') : ''}</div>
                     <button class="btn-small" onclick="copyParentNote(${index})">コピー</button>
                 </div>
+                <!-- 直したいときは、この画面のままAIに頼める（これまでは成長記録一覧から開き直す必要があった） -->
+                <div class="am-refine-panel batch-refine-panel">
+                    <h4>AIに記録の修正を依頼</h4>
+                    <p class="am-refine-hint">直したい点を書いてください。修正後は上書き保存されます（連絡帳の文章はそのまま残ります）。</p>
+                    <textarea id="batchRefineRequest_${index}" rows="3" placeholder="例: やっていない行動が書かれているので削除して"></textarea>
+                    <div class="am-refine-actions">
+                        <button type="button" class="am-btn am-btn-secondary" id="batchRefineBtn_${index}" onclick="batchRefineRecord(${index})">修正を依頼して保存</button>
+                    </div>
+                </div>
             </div>
         `;
     });
@@ -4624,6 +4571,43 @@ function renderBatchRecordResults(container, results) {
             </div>
         </div>
     `;
+}
+
+/**
+ * 一括記録の結果画面から、その児童の記録の修正を AI に頼む（保存済みの記録を上書きし、画面の文章も入れ替える）
+ */
+async function batchRefineRecord(index) {
+    const result = (window.batchRecordResults || [])[index];
+    const reqEl = document.getElementById(`batchRefineRequest_${index}`);
+    const btn = document.getElementById(`batchRefineBtn_${index}`);
+    if (!result || !reqEl || !btn) return;
+    const request = (reqEl.value || '').trim();
+    if (!request) { showToast('修正内容を入力してください'); return; }
+    if (!geminiAPI.isInitialized()) { showToast('Gemini APIが設定されていません'); return; }
+    if (typeof amRefineDailyReport !== 'function') { showToast('修正の準備ができませんでした。ページを読み込み直してください', 'error'); return; }
+
+    const key = result.reportId || result.reportKey;
+    const originalLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'AIが修正中...';
+    try {
+        await amRefineDailyReport(key, request);
+        const saved = await dataAdapter.getDailyReportWithHtml(key);
+        const rd = (saved && (saved.report_data || saved.data)) || {};
+        if (rd.rawMarkdown) {
+            result.generatedText = rd.rawMarkdown;
+            const body = document.getElementById(`batchResult_${index}`);
+            if (body) body.innerHTML = convertMarkdownToHTML(rd.rawMarkdown);
+        }
+        reqEl.value = '';
+        showToast('記録を修正して保存しました');
+    } catch (error) {
+        console.error('一括記録の修正依頼エラー:', error);
+        showToast('修正に失敗しました。時間をおいて、やり直してください' + (error.message ? '（' + error.message + '）' : ''), 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = originalLabel;
+    }
 }
 
 /**

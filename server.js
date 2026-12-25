@@ -123,6 +123,7 @@ app.all('/api/ai-status', (req, res) => require('./api/ai-status')(req, res));
 app.all('/api/generate-image', (req, res) => require('./api/generate-image')(req, res));
 app.all('/api/generate-text', (req, res) => require('./api/generate-text')(req, res));
 app.all('/api/transcribe', (req, res) => require('./api/transcribe')(req, res));
+app.all('/api/contact', (req, res) => require('./api/contact')(req, res));
 
 // Initialize and start server
 async function startServer() {

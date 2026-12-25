@@ -14,6 +14,8 @@
             align-items: center;
             justify-content: center;
             background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            line-height: 1.8;
+            letter-spacing: 0.04em;
         }
         .login-card {
             background: white;
@@ -26,17 +28,20 @@
         }
         .login-card img { width: 80px; height: 80px; margin-bottom: 16px; }
         .login-card h1 { color: #2e7d32; font-size: 28px; margin-bottom: 8px; }
-        .login-card .subtitle { color: #666; font-size: 14px; margin-bottom: 32px; }
+        .login-card .subtitle { color: #555; font-size: 16px; margin-bottom: 32px; }
         .google-btn {
             display: inline-flex; align-items: center; gap: 12px;
-            padding: 14px 32px; background: white; border: 2px solid #dadce0;
-            border-radius: 8px; cursor: pointer; font-size: 16px; color: #3c4043;
-            transition: background 0.2s, box-shadow 0.2s;
+            justify-content: center; width: 100%; min-height: 56px;
+            padding: 12px 24px; background: white; border: 2px solid #9aa89b;
+            border-radius: 12px; cursor: pointer; font-size: 18px; font-weight: bold; color: #3c4043;
+            font-family: inherit; letter-spacing: 0.04em; box-shadow: 0 3px 0 #c9d3ca;
         }
-        .google-btn:hover { background: #f7f8f8; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        .google-btn svg { width: 20px; height: 20px; }
+        .google-btn:hover { background: #f7f8f8; }
+        .google-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9d3ca; }
+        .google-btn:focus-visible { outline: 3px solid #f57c00; outline-offset: 2px; }
+        .google-btn svg { width: 24px; height: 24px; }
         .error-msg { color: #d32f2f; margin-top: 16px; font-size: 16px; line-height: 1.8; letter-spacing: 0.03em; text-align: left; display: none; }
-        .loading { display: none; margin-top: 16px; color: #666; }
+        .loading { display: none; margin-top: 16px; color: #555; font-size: 16px; }
     </style>
 </head>
 <body>
