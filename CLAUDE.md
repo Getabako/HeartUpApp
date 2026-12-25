@@ -213,3 +213,10 @@ subagent_type: "media"    → メディア・サブエージェント
 
 - **拠点グループ**: 同じグループの拠点は、互いの児童・記録を見られる。`firebase-client.js` の `locationGroupOf`（拠点の `group` を優先。未設定なら拠点名から 鳥栖エリア＝大正町・鳥栖・古野町・プリマヴェーラ／長南エリア＝長南・長南2）、`_loadMyGroup`（ログイン時）、`_locationQuery`（グループなら `locationId in [...]`）。管理画面の拠点一覧に「グループ」の欄がある。管理者は今までどおり全拠点
 - **専門支援メニュー**: `generated_menus` に `kind: 'support'`・`category: 'support'` で保存（練習メニューは `kind` なしか `practice`）。作成は `PracticeMenuGen.open('theme', 'support')` → `geminiAPI.generateSupportMenu`。型は先方の実物 28 枚（`顧問先/HeartUP/専門支援/`、読み取った内容は同フォルダの README）から抜き出した `SUPPORT_MENU_STYLE`: 小集団 30 分・活動は 1 つ・ねらい 3 つ・時間の流れ（`sections` の label が「0〜3分」）・LEVEL 1〜3（`levels`）・こまったときの 3 つのさくせん（`strategies`）・やくそく（`rules`）・支援のポイント・声かけ・観察ポイント（`observe`）・配慮・5 領域（`domainAims`）・「目的は〇〇ではなく△△」（`motto`）。表示は `supportPosterHtml`、子ども向けポスターの指示文は `buildSupportIllustrationPrompt`。伸ばしたい力の選択肢は `SUPPORT_THEMES`（複数選べる）。一括記録の最初の画面で練習メニューとは別に選べ、記録の AI には `supportMenu` として渡す
+
+### アプリからの連絡ボタン・一括記録の結果での修正依頼・文章の変換（2026-12-25）
+
+- **連絡ボタン**（`contact.js`、右上のログアウトの手前）: 不具合や要望を `POST /api/contact` でメール送信。宛先はサーバー側で固定（`CONTACT_TO`、未設定なら ifjuku@gmail.com。本人指定）。送信は Resend（Vercel の `RESEND_API_KEY` / `RESEND_FROM_EMAIL`。**if(塾) のサイトと同じ Resend の鍵を流用**しており、差出人は `noreply@if-juku.net`）。送れないときは画面にメールアプリを開くボタンを出す。1 分 3 通までの簡易制限あり
+- **一括記録の結果画面での修正依頼**: 各児童のタブの下に「AIに記録の修正を依頼」。`batchRefineRecord(index)`（script.js）が `amRefineDailyReport` を呼び、保存済みの記録を上書きして画面の文章も入れ替える
+- **文章の変換は `markdown-renderer.js` の `convertMarkdownToHTML` だけ**。script.js にあった同名の古い版は削除した（後から読み込まれて上書きし、修正が効かなかった）。同じ関数を script.js に足さない
+- **見た目の底上げ**: `styles.css` 末尾の「2026-12 品質向上」と `assessment/form.css` 末尾。文字は全幅で 17px 基準
